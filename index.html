@@ -17,6 +17,11 @@ button:focus-visible{outline:3px solid #6d8dff}
 button span{display:block;font-size:26px;margin-bottom:4px}
 small{display:block;font-size:13px;font-weight:400;line-height:1.25;margin-top:4px}
 #status{margin-top:16px}
+.panel{margin-top:16px;padding:18px;border:1px solid #8794b555;border-radius:20px}
+.panel h2{margin:0 0 6px;font-size:20px}
+.quick{margin-top:8px}
+.quick button,.panel>button{min-height:44px;margin-top:8px}
+.download{display:inline-block;margin-top:12px;padding:10px 14px;border-radius:12px;background:#263775;color:white;text-decoration:none}
 </style>
 <main>
 <header><p>✦ Egoridze</p><h1>Твой помощник</h1><p>Выбери действие, чтобы продолжить в чате.</p></header>
@@ -28,11 +33,30 @@ small{display:block;font-size:13px;font-weight:400;line-height:1.25;margin-top:4
 <button data-action="image"><span aria-hidden="true">🎨</span>Картинка<small>Создать по описанию</small></button>
 <button data-action="settings"><span aria-hidden="true">⚙️</span>Настройки<small>Стиль, память и данные</small></button>
 </section>
+<div class="panel">
+<h2>⚡ Быстрые действия</h2>
+<section class="quick" aria-label="Быстрые действия без ИИ">
+<button data-action="reminders">⏰ Мои напоминания</button>
+<button data-action="subscriptions">📋 Мои подписки</button>
+</section>
+</div>
+<div class="panel">
+<h2>🏍 Поймай зелёный</h2>
+<p id="race-status" role="status">Нажми «Старт», дождись зелёного сигнала и жми «Газ!».</p>
+<button id="race" type="button">🏁 Старт</button>
+</div>
+<aside class="panel" aria-label="Игра автора">
+<small>Игра от автора бота</small>
+<h2>Хроники Ассаурии</h2>
+<p>Бета для Windows · установщик · 64 МБ</p>
+<a class="download" href="https://github.com/eantonyk775-cmyk/ossuary-download/releases/download/v0.9-beta/Ossuary_Setup_1.0.exe">⬇ Скачать .exe</a>
+</aside>
 <p id="status" role="status"></p>
 </main>
 <script>
 const app = window.Telegram?.WebApp;
 app?.ready();
+app?.expand();
 document.querySelectorAll("button[data-action]").forEach(button => {
     button.addEventListener("click", () => {
         if (app?.platform && app.platform !== "unknown") {
@@ -42,6 +66,35 @@ document.querySelectorAll("button[data-action]").forEach(button => {
                 "Открой личный чат с ботом и нажми «✨ Приложение».";
         }
     });
+});
+const race = document.querySelector("#race");
+const raceStatus = document.querySelector("#race-status");
+let phase = "idle";
+let signalTimer;
+let signalTime;
+let best = Infinity;
+race.addEventListener("click", () => {
+    if (phase === "waiting") {
+        clearTimeout(signalTimer);
+        raceStatus.textContent = "🔴 Фальстарт! В следующий раз дождись зелёного.";
+    } else if (phase === "green") {
+        const result = Math.round(performance.now() - signalTime);
+        best = Math.min(best, result);
+        raceStatus.textContent = `🏁 Реакция: ${result} мс · лучший результат: ${best} мс`;
+    } else {
+        phase = "waiting";
+        race.textContent = "🔴 Жди…";
+        raceStatus.textContent = "Дождись зелёного сигнала.";
+        signalTimer = setTimeout(() => {
+            phase = "green";
+            race.textContent = "🟢 Газ!";
+            raceStatus.textContent = "Зелёный! Жми «Газ!»";
+            signalTime = performance.now();
+        }, 1300 + Math.random() * 2700);
+        return;
+    }
+    phase = "idle";
+    race.textContent = "🔁 Ещё раз";
 });
 </script>
 </html>
