@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egoridze · Помощник</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--tg-theme-bg-color,#f3f5ff);color:var(--tg-theme-text-color,#172039);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:24px 18px}
+header{background:#263775;color:white;padding:26px;border-radius:26px}
+h1{font-size:clamp(28px,7vw,44px);line-height:1.05;margin:8px 0}
+p{margin:0} header p{color:#e0e7ff}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+button{font:inherit;font-weight:650;text-align:left;color:inherit;background:var(--tg-theme-secondary-bg-color,#fff);border:1px solid #8794b555;border-radius:17px;padding:14px;min-height:110px;cursor:pointer}
+button:focus-visible{outline:3px solid #6d8dff}
+button span{display:block;font-size:26px;margin-bottom:4px}
+small{display:block;font-size:13px;font-weight:400;line-height:1.25;margin-top:4px}
+#status{margin-top:16px}
+</style>
+<main>
+<header><p>✦ Egoridze</p><h1>Твой помощник</h1><p>Выбери действие, чтобы продолжить в чате.</p></header>
+<section aria-label="Действия">
+<button data-action="chat"><span aria-hidden="true">💬</span>Чат<small>Текст, голос, фото и файлы</small></button>
+<button data-action="research"><span aria-hidden="true">🌐</span>Поиск с ИИ<small>Ответ со ссылками</small></button>
+<button data-action="watch"><span aria-hidden="true">📰</span>Следить за темой<small>Новые публикации</small></button>
+<button data-action="remind"><span aria-hidden="true">⏰</span>Напоминание<small>Задача на нужное время</small></button>
+<button data-action="image"><span aria-hidden="true">🎨</span>Картинка<small>Создать по описанию</small></button>
+<button data-action="settings"><span aria-hidden="true">⚙️</span>Настройки<small>Стиль, память и данные</small></button>
+</section>
+<p id="status" role="status"></p>
+</main>
+<script>
+const app = window.Telegram?.WebApp;
+app?.ready();
+document.querySelectorAll("button[data-action]").forEach(button => {
+    button.addEventListener("click", () => {
+        if (app?.platform && app.platform !== "unknown") {
+            app.sendData(button.dataset.action);
+        } else {
+            document.querySelector("#status").textContent =
+                "Открой личный чат с ботом и нажми «✨ Приложение».";
+        }
+    });
+});
+</script>
+</html>
